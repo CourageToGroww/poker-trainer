@@ -202,7 +202,9 @@ export const TableView: React.FC<{
   clock?: (ClockRing & { slot: number }) | null;
   /** Multiplayer: Quick Reactions shown above seats. */
   bubbles?: SeatBubble[];
-}> = ({ players, communityCards, pot, street, reveal, overlay, showNames = false, clock = null, bubbles = [] }) => {
+  /** Shown in place of the Street and pot when no Hand is being played. */
+  centreNote?: string;
+}> = ({ players, communityCards, pot, street, reveal, overlay, showNames = false, clock = null, bubbles = [], centreNote }) => {
   const wide = useWide();
   const geo = geometry(wide);
   const dealer = players.find((p) => p.isDealer);
@@ -246,10 +248,14 @@ export const TableView: React.FC<{
 
       {/* Centre: pot and board */}
       <div className="absolute left-1/2 top-1/2 z-10 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-2 sm:gap-3">
-        <div className="flex items-baseline gap-2 text-ivory">
-          <span className="text-[12px] font-semibold text-ivory/60">{STREET_LABEL[street]}</span>
-          <span className="text-[15px] font-extrabold tabular-nums sm:text-[17px]">Pot ${pot.toLocaleString()}</span>
-        </div>
+        {centreNote ? (
+          <p className="max-w-[24ch] text-balance text-center text-[15px] font-bold text-ivory/80 sm:text-[17px]">{centreNote}</p>
+        ) : (
+          <div className="flex items-baseline gap-2 text-ivory">
+            <span className="text-[12px] font-semibold text-ivory/60">{STREET_LABEL[street]}</span>
+            <span className="text-[15px] font-extrabold tabular-nums sm:text-[17px]">Pot ${pot.toLocaleString()}</span>
+          </div>
+        )}
         <div className="grid grid-cols-3 gap-1.5 sm:flex sm:gap-2">
           {communityCards.map((card, i) => (
             <PlayingCard

@@ -1,15 +1,18 @@
 import { DurableObject } from 'cloudflare:workers';
 import {
   act,
+  claimHost,
   createTable,
   forceAction,
   isHandLive,
   rebuy,
+  removeByHost,
   removePlayer,
   seatPlayer,
   setConnected,
   setSittingOut,
   startHand,
+  startTable,
   viewFor,
   type Result,
   type TableState,
@@ -23,7 +26,7 @@ import {
   type ServerMessage,
 } from '../../src/protocol/messages';
 import { ipKey, sha256 } from './http';
-import { LOBBY_NAME } from './lobby';
+import { LOBBY_NAME, type TableReport } from './lobby';
 
 /** A disconnected player keeps their seat this long. */
 export const SEAT_HOLD_MS = 5 * 60_000;
@@ -44,8 +47,12 @@ export const JOIN_DEADLINE_MS = 10_000;
 export const MAX_SOCKETS_PER_IP = 4;
 /** A player sitting out this long gives up the seat. */
 export const SIT_OUT_MAX_MS = 10 * 60_000;
-/** A Table where no Hand has started for this long closes. */
+/** A started Table where no Hand has started for this long closes. */
 export const IDLE_CLOSE_MS = 15 * 60_000;
+/** A Table the Host never started closes this long after it opened. */
+export const NEVER_STARTED_CLOSE_MS = 30 * 60_000;
+/** Remember at most this many removed players per Table. */
+const MAX_REMOVED = 100;
 
 interface Meta {
   id: string;
@@ -57,8 +64,16 @@ interface Meta {
   nextHandAt: number | null;
   /** Seated count last sent to the Lobby. */
   reportedPlayers: number;
+  /** What was last sent to the Lobby, as JSON, so unchanged reports are skipped. */
+  reported?: string;
   /** When the last Hand started (or the Table opened). */
   lastHandAt: number;
+  /** When the Table opened. */
+  createdAt: number;
+  /** Hashed token of the creator, who becomes Host on first joining; null once claimed. */
+  hostClaim: string | null;
+  /** Hashed tokens of players the Host removed; they cannot rejoin. */
+  removed: string[];
 }
 
 interface PlayerRecord {
@@ -108,6 +123,7 @@ export class Table extends DurableObject<Env> {
       this.meta = (stored.get('meta') as Meta | undefined) ?? null;
       this.game = (stored.get('game') as TableState | undefined) ?? null;
       this.players = (stored.get('players') as Record<string, PlayerRecord> | undefined) ?? {};
+      upgradeStored(this.meta, this.game);
     });
   }
 
@@ -117,7 +133,13 @@ export class Table extends DurableObject<Env> {
   }
 
   /** Called once by the Lobby when it creates this Table. */
-  async init(opts: { id: string; blinds: BlindsPreset; seats: number; isPrivate: boolean }): Promise<void> {
+  async init(opts: {
+    id: string;
+    blinds: BlindsPreset;
+    seats: number;
+    isPrivate: boolean;
+    hostTokenHash: string;
+  }): Promise<void> {
     if (this.meta) throw new Error('Table already exists');
     const now = Date.now();
     this.meta = {
@@ -128,6 +150,9 @@ export class Table extends DurableObject<Env> {
       nextHandAt: null,
       reportedPlayers: 0,
       lastHandAt: now,
+      createdAt: now,
+      hostClaim: opts.hostTokenHash,
+      removed: [],
     };
     this.game = createTable(tableConfigFor(opts.blinds, opts.seats));
     this.players = {};
@@ -198,7 +223,11 @@ export class Table extends DurableObject<Env> {
     if (!this.meta || !this.game) return;
     const now = Date.now();
 
-    const idle = !isHandLive(this.game) && now >= this.meta.lastHandAt + IDLE_CLOSE_MS;
+    if (!this.game.started && now >= this.meta.createdAt + NEVER_STARTED_CLOSE_MS) {
+      await this.close('never-started');
+      return;
+    }
+    const idle = this.game.started && !isHandLive(this.game) && now >= this.meta.lastHandAt + IDLE_CLOSE_MS;
     if (idle || (this.meta.emptySince !== null && now >= this.meta.emptySince + EMPTY_CLOSE_MS)) {
       await this.close();
       return;
@@ -251,6 +280,7 @@ export class Table extends DurableObject<Env> {
     this.meta.nextHandAt = back(this.meta.nextHandAt);
     if (this.game.hand) this.game.hand.deadline = back(this.game.hand.deadline);
     this.meta.lastHandAt -= ms;
+    this.meta.createdAt -= ms;
     for (const r of Object.values(this.players)) {
       r.disconnectedAt = back(r.disconnectedAt);
       r.sitOutSince = back(r.sitOutSince);
@@ -280,7 +310,8 @@ export class Table extends DurableObject<Env> {
   private async join(ws: WebSocket, att: Attachment, message: Extract<ClientMessage, { type: 'join' }>) {
     if (att.playerId && this.isSeated(att.playerId)) return sendError(ws, 'already-joined');
     const tokenHash = await sha256(message.token);
-    if (!this.game) return sendError(ws, 'table-closed');
+    if (!this.game || !this.meta) return sendError(ws, 'table-closed');
+    if (this.meta.removed.includes(tokenHash)) return sendError(ws, 'removed');
     // Another join on this connection may have finished while hashing.
     const fresh = attachmentOf(ws);
     if (fresh?.playerId && this.isSeated(fresh.playerId)) return sendError(ws, 'already-joined');
@@ -309,6 +340,10 @@ export class Table extends DurableObject<Env> {
       game = seated.state;
       this.players[playerId] = { tokenHash, disconnectedAt: null, sitOutSince: null, autoSatOut: false };
     }
+    if (this.meta.hostClaim === tokenHash) {
+      game = keep(game, claimHost(game, playerId));
+      this.meta.hostClaim = null;
+    }
 
     att.playerId = playerId;
     ws.serializeAttachment(att);
@@ -332,6 +367,24 @@ export class Table extends DurableObject<Env> {
       case 'rebuy':
         result = rebuy(game, playerId);
         break;
+      case 'start':
+        result = startTable(game, playerId);
+        if (result.ok) this.meta!.lastHandAt = now;
+        break;
+      case 'remove': {
+        const target = game.seats[message.seat];
+        result = removeByHost(game, playerId, message.seat, now);
+        if (result.ok && target) {
+          const record = this.players[target.playerId];
+          if (record) this.meta!.removed = [...this.meta!.removed, record.tokenHash].slice(-MAX_REMOVED);
+          for (const sock of this.socketsFor(target.playerId)) {
+            sock.serializeAttachment({ ...(sock.deserializeAttachment() as Attachment), playerId: null });
+            send(sock, { type: 'closed', reason: 'removed' });
+            sock.close(1000, 'Removed by the host');
+          }
+        }
+        break;
+      }
       case 'leave':
         result = removePlayer(game, playerId, now);
         if (result.ok) {
@@ -393,7 +446,7 @@ export class Table extends DurableObject<Env> {
 
     const seated = game.seats.filter(Boolean).length;
     const canPlay = game.seats.filter((s) => s && s.status === 'active' && s.chips > 0).length;
-    if (isHandLive(game) || canPlay < 2) meta.nextHandAt = null;
+    if (!game.started || isHandLive(game) || canPlay < 2) meta.nextHandAt = null;
     else meta.nextHandAt ??= now + this.handPauseMs;
     meta.emptySince = seated === 0 ? (meta.emptySince ?? now) : null;
 
@@ -403,10 +456,14 @@ export class Table extends DurableObject<Env> {
     await this.schedule();
 
     // Last, and allowed to fail: a later commit retries.
-    if (seated !== meta.reportedPlayers) {
+    const hostSeat = game.host ? game.seats.find((s) => s?.playerId === game.host) : undefined;
+    const report: TableReport = { players: seated, host: hostSeat?.nickname ?? null, started: game.started };
+    const reportKey = JSON.stringify(report);
+    if (reportKey !== meta.reported) {
       try {
-        await this.lobby().update(meta.id, seated);
+        await this.lobby().update(meta.id, report);
         meta.reportedPlayers = seated;
+        meta.reported = reportKey;
         await this.ctx.storage.put('meta', meta);
       } catch (err) {
         console.error('Lobby update failed', err);
@@ -455,7 +512,8 @@ export class Table extends DurableObject<Env> {
       if (r.disconnectedAt !== null) times.push(r.disconnectedAt + SEAT_HOLD_MS);
       if (r.sitOutSince !== null) times.push(r.sitOutSince + SIT_OUT_MAX_MS);
     }
-    if (!(game.hand && !game.hand.result)) times.push(meta.lastHandAt + IDLE_CLOSE_MS);
+    if (!game.started) times.push(meta.createdAt + NEVER_STARTED_CLOSE_MS);
+    else if (!(game.hand && !game.hand.result)) times.push(meta.lastHandAt + IDLE_CLOSE_MS);
     for (const ws of this.ctx.getWebSockets()) {
       const att = attachmentOf(ws);
       if (att && att.playerId === null) times.push(att.connectedAt + JOIN_DEADLINE_MS);
@@ -465,10 +523,10 @@ export class Table extends DurableObject<Env> {
     else await this.ctx.storage.setAlarm(Math.min(...times));
   }
 
-  private async close() {
+  private async close(reason: 'table-closed' | 'never-started' = 'table-closed') {
     const id = this.meta!.id;
     for (const ws of this.ctx.getWebSockets()) {
-      send(ws, { type: 'closed', reason: 'table-closed' });
+      send(ws, { type: 'closed', reason });
       ws.close(1000, 'Table closed');
     }
     this.meta = null;
@@ -484,6 +542,20 @@ export class Table extends DurableObject<Env> {
     await this.ctx.storage.deleteAll();
   }
 }
+
+/** Tables saved before hosting existed: treat them as already started, first-seated as Host. */
+const upgradeStored = (meta: Meta | null, game: TableState | null) => {
+  if (meta) {
+    meta.createdAt ??= meta.lastHandAt;
+    meta.hostClaim ??= null;
+    meta.removed ??= [];
+  }
+  if (game && game.started === undefined) {
+    game.started = true;
+    game.joinOrder = game.seats.flatMap((s) => (s ? [s.playerId] : []));
+    game.host = game.joinOrder[0] ?? null;
+  }
+};
 
 /** The new state when the engine accepted the change, otherwise the old one. */
 const keep = (game: TableState, result: Result): TableState => (result.ok ? result.state : game);

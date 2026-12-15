@@ -42,3 +42,10 @@ describe('error messages', () => {
     expect(errorText('something-new')).toMatch(/went wrong/i);
   });
 });
+
+describe('hosting messages', () => {
+  it('explains the hosting errors in plain words', () => {
+    expect(errorText('removed')).toBe('The host removed you from this table.');
+    expect(errorText('not-enough-players')).toBe('You need at least one more player to start.');
+  });
+});

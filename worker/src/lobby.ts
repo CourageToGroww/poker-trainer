@@ -23,6 +23,8 @@ interface TableRow extends Record<string, SqlStorageValue> {
   seats: number;
   private: number;
   players: number;
+  host: string | null;
+  started: number;
 }
 
 const toLobbyTable = (row: TableRow): LobbyTable => ({
@@ -30,7 +32,16 @@ const toLobbyTable = (row: TableRow): LobbyTable => ({
   blinds: row.blinds as BlindsPreset,
   seats: row.seats,
   players: row.players,
+  host: row.host,
+  status: row.started ? 'playing' : 'waiting',
 });
+
+/** What a Table reports to the Lobby whenever it changes. */
+export interface TableReport {
+  players: number;
+  host: string | null;
+  started: boolean;
+}
 
 /** Knows every open Table: the public list, private Tables by id, and the create limits. */
 export class Lobby extends DurableObject<Env> {
@@ -49,6 +60,12 @@ export class Lobby extends DurableObject<Env> {
         )`,
       );
       ctx.storage.sql.exec('CREATE TABLE IF NOT EXISTS creates (key TEXT PRIMARY KEY, at INTEGER NOT NULL)');
+      // Columns added after the first release; existing Lobbies gain them here.
+      const columns = ctx.storage.sql.exec<{ name: string }>('PRAGMA table_info(tables)').toArray().map((c) => c.name);
+      if (!columns.includes('host')) ctx.storage.sql.exec('ALTER TABLE tables ADD COLUMN host TEXT');
+      if (!columns.includes('started')) {
+        ctx.storage.sql.exec('ALTER TABLE tables ADD COLUMN started INTEGER NOT NULL DEFAULT 0');
+      }
     });
   }
 
@@ -56,7 +73,10 @@ export class Lobby extends DurableObject<Env> {
    * Creates a Table if every key (hashed token, hashed IP) is outside its rate limit
    * and fewer than MAX_OPEN_TABLES are open.
    */
-  async create(keys: string[], req: { blinds: BlindsPreset; seats: number; private: boolean }): Promise<CreateResult> {
+  async create(
+    keys: string[],
+    req: { blinds: BlindsPreset; seats: number; private: boolean; hostTokenHash: string },
+  ): Promise<CreateResult> {
     const sql = this.ctx.storage.sql;
     const now = Date.now();
     sql.exec('DELETE FROM creates WHERE at <= ?', now - CREATE_INTERVAL_MS);
@@ -85,7 +105,13 @@ export class Lobby extends DurableObject<Env> {
 
     try {
       const table = this.env.TABLE.get(this.env.TABLE.idFromName(id));
-      await table.init({ id, blinds: req.blinds, seats: req.seats, isPrivate: req.private });
+      await table.init({
+        id,
+        blinds: req.blinds,
+        seats: req.seats,
+        isPrivate: req.private,
+        hostTokenHash: req.hostTokenHash,
+      });
     } catch (err) {
       sql.exec('DELETE FROM tables WHERE id = ?', id);
       throw err;
@@ -106,8 +132,15 @@ export class Lobby extends DurableObject<Env> {
     return row ? toLobbyTable(row) : null;
   }
 
-  update(id: string, players: number): void {
-    this.ctx.storage.sql.exec('UPDATE tables SET players = ?, updated_at = ? WHERE id = ?', players, Date.now(), id);
+  update(id: string, report: TableReport): void {
+    this.ctx.storage.sql.exec(
+      'UPDATE tables SET players = ?, host = ?, started = ?, updated_at = ? WHERE id = ?',
+      report.players,
+      report.host,
+      report.started ? 1 : 0,
+      Date.now(),
+      id,
+    );
   }
 
   private forgetOrphans(now: number) {

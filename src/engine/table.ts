@@ -101,6 +101,12 @@ export interface TableState {
   button: number;
   handCount: number;
   hand: HandState | null;
+  /** The Host's playerId: the only player who can Start the Table. Null when nobody is seated. */
+  host: string | null;
+  /** False while Waiting: the Host has not pressed Start, so no Hands are dealt. */
+  started: boolean;
+  /** Seated playerIds, longest-seated first; the Host role passes down this list. */
+  joinOrder: string[];
 }
 
 export type TableError =
@@ -119,7 +125,10 @@ export type TableError =
   | 'not-enough-chips'
   | 'not-due'
   | 'has-chips'
-  | 'no-chips';
+  | 'no-chips'
+  | 'not-host'
+  | 'already-started'
+  | 'no-player';
 
 export type Result = { ok: true; state: TableState } | { ok: false; error: TableError };
 
@@ -146,6 +155,9 @@ export const createTable = (config: TableConfig): TableState => ({
   button: -1,
   handCount: 0,
   hand: null,
+  host: null,
+  started: false,
+  joinOrder: [],
 });
 
 const seatOf = (s: TableState, playerId: string) => s.seats.findIndex((x) => x?.playerId === playerId);
@@ -165,7 +177,38 @@ export const seatPlayer = (state: TableState, player: { playerId: string; nickna
     connected: true,
     timeouts: 0,
   };
+  s.joinOrder = [...(s.joinOrder ?? []), player.playerId];
+  s.host ??= player.playerId;
   return done(s);
+};
+
+/** Makes a seated player the Host (the creator, arriving after someone else sat down). */
+export const claimHost = (state: TableState, playerId: string): Result => {
+  if (seatOf(state, playerId) === -1) return fail('not-seated');
+  const s = clone(state);
+  s.host = playerId;
+  return done(s);
+};
+
+const canPlayCount = (s: TableState) => s.seats.filter((x) => x && x.status === 'active' && x.chips > 0).length;
+
+/** The Host presses Start: Hands are dealt from now on. */
+export const startTable = (state: TableState, playerId: string): Result => {
+  if (state.host !== playerId) return fail('not-host');
+  if (state.started) return fail('already-started');
+  if (canPlayCount(state) < 2) return fail('not-enough-players');
+  const s = clone(state);
+  s.started = true;
+  return done(s);
+};
+
+/** The Host removes the player in `seat`. Only while Waiting, and never themselves. */
+export const removeByHost = (state: TableState, hostId: string, seat: number, now: number): Result => {
+  if (state.host !== hostId) return fail('not-host');
+  if (state.started) return fail('already-started');
+  const target = Number.isInteger(seat) ? state.seats[seat] : null;
+  if (!target || target.playerId === hostId) return fail('no-player');
+  return removePlayer(state, target.playerId, now);
 };
 
 export const setConnected = (state: TableState, playerId: string, connected: boolean): Result => {
@@ -212,6 +255,8 @@ export const removePlayer = (state: TableState, playerId: string, now: number): 
     }
   }
   s.seats[i] = null;
+  s.joinOrder = (s.joinOrder ?? []).filter((id) => id !== playerId);
+  if (s.host === playerId) s.host = s.joinOrder.find((id) => seatOf(s, id) !== -1) ?? null;
   return done(s);
 };
 
@@ -545,6 +590,9 @@ export interface TableView {
     holeCards: Card[];
     legal: LegalActions | null;
   } | null;
+  /** The Host's seat, or null. */
+  host: number | null;
+  started: boolean;
 }
 
 /** The Table as one player may see it: no deck, no other player's hole cards until shown, no ids. */
@@ -598,5 +646,7 @@ export const viewFor = (state: TableState, playerId: string | null): TableView =
             holeCards: mine?.holeCards ?? [],
             legal: playerId ? legalActions(state, playerId) : null,
           },
+    host: state.host ? (seatOf(state, state.host) === -1 ? null : seatOf(state, state.host)) : null,
+    started: !!state.started,
   };
 };

@@ -19,8 +19,16 @@ One player's stretch of time seated at a Table, from buy-in to leaving.
 _Avoid_: Game, visit
 
 **Lobby**:
-The list of open public Tables, plus the way to create or join one.
+The list of open public Tables, plus the way to create or join one. Each listed Table shows its Host's nickname.
 _Avoid_: Matchmaking, home
+
+**Host**:
+The player who created a Table. Only the Host can Start a Waiting Table. Hosting is a role at the Table, not who runs it: the server still deals every Hand.
+_Avoid_: Owner, admin, dealer
+
+**Waiting**:
+A Table whose Host has not yet pressed Start. Players can sit and leave, but no Hands are dealt.
+_Avoid_: Pending, lobby, pre-game
 
 **Street**:
 A betting phase within a Hand: preflop, flop, turn, river.

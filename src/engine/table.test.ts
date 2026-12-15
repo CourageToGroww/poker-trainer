@@ -4,7 +4,10 @@ import { createDeck } from './deck';
 import { cards } from './testCards';
 import {
   act,
+  claimHost,
   createTable,
+  removeByHost,
+  startTable,
   forceAction,
   legalActions,
   positionNames,
@@ -79,6 +82,54 @@ describe('seating', () => {
   it('rejects a full table', () => {
     const s = seat(createTable({ ...CONFIG, maxSeats: 2 }), 'ann', 'bob');
     expect(seatPlayer(s, { playerId: 'cat', nickname: 'cat' })).toEqual({ ok: false, error: 'table-full' });
+  });
+});
+
+describe('hosting', () => {
+  it('makes the first seated player the Host of a Waiting Table', () => {
+    const s = seat(createTable(CONFIG), 'ann', 'bob');
+    expect(s.host).toBe('ann');
+    expect(s.started).toBe(false);
+    expect(viewFor(s, 'bob')).toMatchObject({ host: 0, started: false });
+  });
+
+  it('lets only the Host start, once, with two players who can play', () => {
+    const one = seat(createTable(CONFIG), 'ann');
+    expect(startTable(one, 'ann')).toEqual({ ok: false, error: 'not-enough-players' });
+    const two = seat(one, 'bob');
+    expect(startTable(two, 'bob')).toEqual({ ok: false, error: 'not-host' });
+    const started = ok(startTable(two, 'ann'));
+    expect(started.started).toBe(true);
+    expect(startTable(started, 'ann')).toEqual({ ok: false, error: 'already-started' });
+  });
+
+  it('lets the Host remove another player only while Waiting', () => {
+    const s = seat(createTable(CONFIG), 'ann', 'bob', 'cat');
+    expect(removeByHost(s, 'bob', 2, NOW)).toEqual({ ok: false, error: 'not-host' });
+    expect(removeByHost(s, 'ann', 0, NOW)).toEqual({ ok: false, error: 'no-player' });
+    expect(removeByHost(s, 'ann', 5, NOW)).toEqual({ ok: false, error: 'no-player' });
+    const removed = ok(removeByHost(s, 'ann', 1, NOW));
+    expect(removed.seats[1]).toBeNull();
+    const started = ok(startTable(s, 'ann'));
+    expect(removeByHost(started, 'ann', 1, NOW)).toEqual({ ok: false, error: 'already-started' });
+  });
+
+  it('passes the Host role to the longest-seated player when the Host leaves', () => {
+    let s = seat(createTable(CONFIG), 'ann', 'bob', 'cat');
+    s = ok(removePlayer(s, 'bob', NOW));
+    s = seat(s, 'dan'); // takes seat 1, but joined after cat
+    s = ok(removePlayer(s, 'ann', NOW));
+    expect(s.host).toBe('cat');
+    s = ok(removePlayer(s, 'cat', NOW));
+    s = ok(removePlayer(s, 'dan', NOW));
+    expect(s.host).toBeNull();
+    expect(seat(s, 'eve').host).toBe('eve');
+  });
+
+  it('hands the Host role to a seated player who claims it', () => {
+    const s = ok(claimHost(seat(createTable(CONFIG), 'ann', 'bob'), 'bob'));
+    expect(s.host).toBe('bob');
+    expect(claimHost(s, 'zed')).toEqual({ ok: false, error: 'not-seated' });
   });
 });
 

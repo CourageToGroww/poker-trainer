@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useId, useState } from 'react';
 import { ArrowRight, ChevronLeft, Lock, RotateCw } from 'lucide-react';
 import { BLINDS, Nickname, type BlindsPreset, type LobbyTable } from '../protocol/messages';
 import { ApiError, createTable, listTables, SERVER_URL } from './api';
+import { lobbyRow } from './lobbyText';
 import { errorText, getToken, loadNickname, saveNickname } from './identity';
 
 const money = (n: number) => `$${n.toLocaleString()}`;
@@ -218,8 +219,8 @@ export const Lobby: React.FC<{ onBack: () => void; onOpenTable: (id: string) => 
               ) : (
                 <ul>
                   {tables.map((t) => {
-                    const s = stakes(t.blinds);
-                    const full = t.players >= t.seats;
+                    const row = lobbyRow(t);
+                    const full = row.full;
                     return (
                       <li key={t.id} className="border-b border-ivory/10">
                         <button
@@ -229,13 +230,13 @@ export const Lobby: React.FC<{ onBack: () => void; onOpenTable: (id: string) => 
                           className="group flex min-h-[68px] w-full items-center gap-4 py-3 text-left disabled:cursor-not-allowed disabled:opacity-50"
                         >
                           <span className="flex-1">
-                            <span className="block text-[18px] font-bold tabular-nums">Blinds {s.label}</span>
+                            <span className="block text-[18px] font-bold">{row.title}</span>
                             <span className="block text-[14px] tabular-nums text-mute">
-                              {t.players} of {t.seats} seats taken · {s.buyIn} buy-in
+                              <span className={t.status === 'waiting' ? 'font-bold text-sage' : ''}>{row.status}</span> · {row.detail}
                             </span>
                           </span>
                           <span className="text-[14px] font-bold text-mute group-hover:text-ivory group-disabled:text-faint">
-                            {full ? 'Full' : 'Sit down'}
+                            {row.action}
                           </span>
                           {!full && (
                             <ArrowRight

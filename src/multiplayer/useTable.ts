@@ -23,7 +23,7 @@ export interface TableConnection {
   /** Latest error code from the server, cleared after a few seconds. */
   error: string | null;
   /** Why the connection ended, when it has. */
-  ended: 'left' | 'replaced' | 'table-closed' | 'refused' | 'flooding' | 'timed-out' | null;
+  ended: 'left' | 'replaced' | 'table-closed' | 'refused' | 'flooding' | 'timed-out' | 'removed' | 'never-started' | null;
   reactions: Reaction[];
   /** Server time minus local time, for drawing the Action Clock. */
   clockOffset: number;
@@ -31,7 +31,7 @@ export interface TableConnection {
 }
 
 /** Errors that mean the join itself was refused: reconnecting would not help. */
-const JOIN_REFUSALS = new Set(['nickname-taken', 'table-full', 'bad-message', 'table-closed']);
+const JOIN_REFUSALS = new Set(['nickname-taken', 'table-full', 'bad-message', 'table-closed', 'removed']);
 const REACTION_MS = 3200;
 const ERROR_MS = 4500;
 

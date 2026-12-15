@@ -2,15 +2,16 @@ import { env } from 'cloudflare:workers';
 import { evictDurableObject, runDurableObjectAlarm, runInDurableObject } from 'cloudflare:test';
 import { describe, expect, it } from 'vitest';
 import type { Table } from '../src/table';
-import { api, Client, newTableId } from './helpers';
+import { api, Client, freshToken, newTableId } from './helpers';
 
 const stubFor = (id: string) => env.TABLE.get(env.TABLE.idFromName(id));
 
-/** Seats two players and waits for the first Hand to be dealt. */
+/** Seats two players, has Ann (the Host) press Start, and waits for the first Hand. */
 const twoPlayers = async () => {
   const id = await newTableId();
   const ann = await Client.join(id, 'Ann');
   const bob = await Client.join(id, 'Bob');
+  ann.client.send({ type: 'start' });
   const annState = await ann.client.latestState((m) => !!m.view.hand);
   const bobState = await bob.client.latestState((m) => !!m.view.hand);
   return { id, ann, bob, annState, bobState };
@@ -239,12 +240,81 @@ describe('keeping tables free for real players', () => {
     await ann.client.latestState((m) => m.view.seats[bob.seat] === null);
   });
 
-  it('closes a table where no hand has started for fifteen minutes', async () => {
-    const id = await newTableId();
-    const ann = await Client.join(id, 'Ann');
+  it('closes a started table where no hand has started for fifteen minutes', async () => {
+    const { id, ann, bob } = await twoPlayers();
+    bob.client.send({ type: 'leave' });
+    await ann.client.latestState((m) => m.view.seats[bob.seat] === null);
     await runInDurableObject(stubFor(id), (instance: Table) => instance.rewindForTest(15 * 60_000));
     await runDurableObjectAlarm(stubFor(id));
     await ann.client.next('closed');
     expect((await api(`/api/tables/${id}`)).status).toBe(404);
+  });
+});
+
+describe('hosting', () => {
+  it('deals nothing until the Host presses Start', async () => {
+    const id = await newTableId();
+    const ann = await Client.join(id, 'Ann');
+    const bob = await Client.join(id, 'Bob');
+    const waiting = await bob.client.latestState((m) => m.view.seats[bob.seat] !== null);
+    expect(waiting.view).toMatchObject({ host: ann.seat, started: false, hand: null });
+    bob.client.send({ type: 'start' });
+    expect((await bob.client.next('error')).code).toBe('not-host');
+    ann.client.send({ type: 'start' });
+    const dealt = await bob.client.latestState((m) => !!m.view.hand);
+    expect(dealt.view.started).toBe(true);
+  });
+
+  it('gives the Host role to the creator even if someone else sat down first', async () => {
+    const creator = freshToken();
+    const id = await newTableId({ token: creator });
+    const bob = await Client.join(id, 'Bob');
+    const ann = await Client.join(id, 'Ann', creator);
+    const view = (await bob.client.latestState((m) => m.view.host === ann.seat)).view;
+    expect(view.host).toBe(ann.seat);
+  });
+
+  it('lets the Host remove a player while Waiting, who then cannot rejoin', async () => {
+    const id = await newTableId();
+    const ann = await Client.join(id, 'Ann');
+    const bob = await Client.join(id, 'Bob');
+    ann.client.send({ type: 'remove', seat: bob.seat });
+    expect((await bob.client.next('closed')).reason).toBe('removed');
+    await ann.client.latestState((m) => m.view.seats[bob.seat] === null);
+    const again = await Client.open(id);
+    again.send({ type: 'join', token: bob.token, nickname: 'Bob' });
+    expect((await again.next('error')).code).toBe('removed');
+  });
+
+  it('passes the Host role on when the Host leaves while Waiting', async () => {
+    const id = await newTableId();
+    const ann = await Client.join(id, 'Ann');
+    const bob = await Client.join(id, 'Bob');
+    ann.client.send({ type: 'leave' });
+    const view = (await bob.client.latestState((m) => m.view.seats[ann.seat] === null)).view;
+    expect(view.host).toBe(bob.seat);
+  });
+
+  it('closes a table that was never started thirty minutes after it opened', async () => {
+    const id = await newTableId();
+    const ann = await Client.join(id, 'Ann');
+    await runInDurableObject(stubFor(id), (instance: Table) => instance.rewindForTest(20 * 60_000));
+    await runDurableObjectAlarm(stubFor(id));
+    expect(ann.client.closed).toBeNull();
+    await runInDurableObject(stubFor(id), (instance: Table) => instance.rewindForTest(10 * 60_000));
+    await runDurableObjectAlarm(stubFor(id));
+    expect((await ann.client.next('closed')).reason).toBe('never-started');
+    expect((await api(`/api/tables/${id}`)).status).toBe(404);
+  });
+
+  it('shows the Host and whether the table has started in the lobby', async () => {
+    const id = await newTableId();
+    const ann = await Client.join(id, 'Ann');
+    await Client.join(id, 'Bob');
+    await ann.client.latestState((m) => m.view.seats.filter(Boolean).length === 2);
+    expect(await (await api(`/api/tables/${id}`)).json()).toMatchObject({ host: 'Ann', status: 'waiting', players: 2 });
+    ann.client.send({ type: 'start' });
+    await ann.client.latestState((m) => !!m.view.hand);
+    expect(await (await api(`/api/tables/${id}`)).json()).toMatchObject({ host: 'Ann', status: 'playing' });
   });
 });

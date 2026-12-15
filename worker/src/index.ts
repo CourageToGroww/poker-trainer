@@ -72,7 +72,8 @@ async function createTable(request: Request, env: Env, origin: string): Promise<
   const parsed = CreateTableRequest.safeParse(body);
   if (!parsed.success) return errorResponse(400, 'bad-request', origin);
 
-  const keys = [`token:${await sha256(parsed.data.token)}`];
+  const tokenHash = await sha256(parsed.data.token);
+  const keys = [`token:${tokenHash}`];
   // Cloudflare always sets this in production; it is absent only in local development.
   const ip = request.headers.get('CF-Connecting-IP');
   if (ip) keys.push(`ip:${await sha256(ipKey(ip))}`);
@@ -81,6 +82,7 @@ async function createTable(request: Request, env: Env, origin: string): Promise<
     blinds: parsed.data.blinds,
     seats: parsed.data.seats,
     private: parsed.data.private,
+    hostTokenHash: tokenHash,
   });
   if (result.ok) return json({ id: result.id }, 201, origin);
   return result.error === 'rate-limited'

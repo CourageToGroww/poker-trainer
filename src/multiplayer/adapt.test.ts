@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { act, createTable, seatPlayer, startHand, viewFor, type TableState } from '../engine/table';
+import { act, createTable, seatPlayer, startHand, startTable, viewFor, type TableState } from '../engine/table';
 import { createDeck } from '../engine/deck';
 import { seatsForView, slotFor } from './adapt';
 
@@ -63,5 +63,16 @@ describe('turning the server view into seats', () => {
     expect(bob.cards.some((c) => c.hidden)).toBe(false);
     expect(winners.length).toBeGreaterThan(0);
     expect(winners[0]).toHaveProperty('amount');
+  });
+});
+
+describe('a Waiting table', () => {
+  it('labels the Host seat until the Host presses Start', () => {
+    const waiting = table('ann', 'bob');
+    const before = seatsForView(viewFor(waiting, 'bob'), NOW).players;
+    expect(before.find((p) => p.name === 'ann')!.note).toBe('Host');
+    expect(before.find((p) => p.name === 'bob')!.note).toBeUndefined();
+    const started = ok(startTable(waiting, 'ann'));
+    expect(seatsForView(viewFor(started, 'bob'), NOW).players.find((p) => p.name === 'ann')!.note).toBeUndefined();
   });
 });
