@@ -1,0 +1,615 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-15T02:39:53+00:00",
+  "title": "Design System: Hold'em Trainer",
+  "extensions": {
+    "colorMeta": {
+      "ivory": {
+        "role": "primary",
+        "displayName": "Card-Room Ivory",
+        "canonical": "#ECE7DC",
+        "oklch": "oklch(92.9% 0.016 86)",
+        "tonalRamp": [
+          "#0E0B05",
+          "#28251C",
+          "#464239",
+          "#656157",
+          "#868278",
+          "#A9A59A",
+          "#CEC9BE",
+          "#F3EEE3"
+        ]
+      },
+      "card-paper": {
+        "role": "primary",
+        "displayName": "Card Paper",
+        "canonical": "#FBF9F4",
+        "oklch": "oklch(98.2% 0.007 89)",
+        "tonalRamp": [
+          "#0C0B08",
+          "#262521",
+          "#43423E",
+          "#63615D",
+          "#84827E",
+          "#A7A5A0",
+          "#CBC9C4",
+          "#F0EEE9"
+        ]
+      },
+      "sage": {
+        "role": "secondary",
+        "displayName": "Coach Sage",
+        "canonical": "#9BCDB4",
+        "oklch": "oklch(80.6% 0.063 163)",
+        "tonalRamp": [
+          "#001204",
+          "#002E1C",
+          "#1D4C38",
+          "#3D6D57",
+          "#5F8F77",
+          "#81B29A",
+          "#A4D7BD",
+          "#C9FDE2"
+        ]
+      },
+      "sage-deep": {
+        "role": "secondary",
+        "displayName": "Deep Sage",
+        "canonical": "#2C4A3D",
+        "oklch": "oklch(38.1% 0.043 165)",
+        "tonalRamp": [
+          "#001007",
+          "#0D2C20",
+          "#2B493C",
+          "#4A695B",
+          "#6B8B7C",
+          "#8DAE9E",
+          "#B0D2C2",
+          "#D5F8E7"
+        ]
+      },
+      "clay": {
+        "role": "tertiary",
+        "displayName": "Clay",
+        "canonical": "#E39B7B",
+        "oklch": "oklch(75.3% 0.097 45)",
+        "tonalRamp": [
+          "#270000",
+          "#480D00",
+          "#6B2D0D",
+          "#8E4D2F",
+          "#B36F50",
+          "#D89172",
+          "#FFB594",
+          "#FFDAB9"
+        ]
+      },
+      "room": {
+        "role": "neutral",
+        "displayName": "Night Room",
+        "canonical": "#0D1311",
+        "oklch": "oklch(18.0% 0.010 173)",
+        "tonalRamp": [
+          "#070D0B",
+          "#202724",
+          "#3D4441",
+          "#5C6361",
+          "#7D8482",
+          "#9FA7A4",
+          "#C3CBC8",
+          "#E8F1EE"
+        ]
+      },
+      "room-2": {
+        "role": "neutral",
+        "displayName": "Room 2",
+        "canonical": "#131B18",
+        "oklch": "oklch(21.3% 0.013 170)",
+        "tonalRamp": [
+          "#060D0A",
+          "#1F2724",
+          "#3B4441",
+          "#5A6460",
+          "#7B8581",
+          "#9DA8A4",
+          "#C1CCC8",
+          "#E6F1ED"
+        ]
+      },
+      "room-3": {
+        "role": "neutral",
+        "displayName": "Room 3",
+        "canonical": "#1A2420",
+        "oklch": "oklch(24.9% 0.016 169)",
+        "tonalRamp": [
+          "#050D0A",
+          "#1E2824",
+          "#3A4540",
+          "#59645F",
+          "#7A8680",
+          "#9CA8A3",
+          "#C0CDC7",
+          "#E5F2EC"
+        ]
+      },
+      "room-4": {
+        "role": "neutral",
+        "displayName": "Room 4",
+        "canonical": "#233029",
+        "oklch": "oklch(29.5% 0.022 161)",
+        "tonalRamp": [
+          "#040E08",
+          "#1C2822",
+          "#38463E",
+          "#57655D",
+          "#77877E",
+          "#9AA9A1",
+          "#BECEC5",
+          "#E3F3EA"
+        ]
+      },
+      "felt": {
+        "role": "neutral",
+        "displayName": "Felt",
+        "canonical": "#1C4434",
+        "oklch": "oklch(35.2% 0.054 165)",
+        "tonalRamp": [
+          "#001106",
+          "#022D1E",
+          "#234B3B",
+          "#436B5A",
+          "#648D7A",
+          "#86B09D",
+          "#A9D5C0",
+          "#CEFBE6"
+        ]
+      },
+      "felt-deep": {
+        "role": "neutral",
+        "displayName": "Felt Deep",
+        "canonical": "#12301F",
+        "oklch": "oklch(28.0% 0.048 156)",
+        "tonalRamp": [
+          "#001104",
+          "#0E2C1B",
+          "#2C4A37",
+          "#4B6A56",
+          "#6B8B77",
+          "#8DAF99",
+          "#B1D3BD",
+          "#D5F9E1"
+        ]
+      },
+      "felt-light": {
+        "role": "neutral",
+        "displayName": "Felt Light",
+        "canonical": "#2A5C47",
+        "oklch": "oklch(43.3% 0.065 164)",
+        "tonalRamp": [
+          "#001304",
+          "#002E1C",
+          "#1A4D39",
+          "#3B6D57",
+          "#5C8F78",
+          "#7FB29A",
+          "#A2D7BE",
+          "#C7FDE3"
+        ]
+      },
+      "rail": {
+        "role": "neutral",
+        "displayName": "Rail Leather",
+        "canonical": "#17110D",
+        "oklch": "oklch(18.4% 0.013 55)",
+        "tonalRamp": [
+          "#0F0A06",
+          "#2A241F",
+          "#48403C",
+          "#675F5A",
+          "#89807B",
+          "#ACA39E",
+          "#D0C7C1",
+          "#F6ECE6"
+        ]
+      },
+      "rail-edge": {
+        "role": "neutral",
+        "displayName": "Rail Edge",
+        "canonical": "#3A2C22",
+        "oklch": "oklch(30.6% 0.027 57)",
+        "tonalRamp": [
+          "#140802",
+          "#2F2218",
+          "#4D3F34",
+          "#6E5E53",
+          "#8F7F73",
+          "#B3A195",
+          "#D7C5B9",
+          "#FDEADD"
+        ]
+      },
+      "mute": {
+        "role": "neutral",
+        "displayName": "Mute",
+        "canonical": "#A3ADA7",
+        "oklch": "oklch(73.8% 0.014 160)",
+        "tonalRamp": [
+          "#060D09",
+          "#1F2723",
+          "#3C443F",
+          "#5B645E",
+          "#7B857F",
+          "#9EA8A2",
+          "#C2CCC6",
+          "#E7F2EB"
+        ]
+      },
+      "faint": {
+        "role": "neutral",
+        "displayName": "Faint",
+        "canonical": "#6F7A74",
+        "oklch": "oklch(56.8% 0.016 162)",
+        "tonalRamp": [
+          "#060D09",
+          "#1E2823",
+          "#3B453F",
+          "#5A645E",
+          "#7A857F",
+          "#9DA8A2",
+          "#C0CDC6",
+          "#E6F2EB"
+        ]
+      },
+      "suit-hearts": {
+        "role": "suit",
+        "displayName": "Hearts Red",
+        "canonical": "#C8352B",
+        "oklch": "oklch(55.3% 0.185 29)",
+        "tonalRamp": [
+          "#2D0000",
+          "#630000",
+          "#8B0000",
+          "#B31C16",
+          "#DB483C",
+          "#FF6E5E",
+          "#FF9481",
+          "#FFD0C1"
+        ]
+      },
+      "suit-diamonds": {
+        "role": "suit",
+        "displayName": "Diamonds Blue",
+        "canonical": "#2F63C6",
+        "oklch": "oklch(52.0% 0.165 262)",
+        "tonalRamp": [
+          "#00003C",
+          "#001073",
+          "#043797",
+          "#275BBD",
+          "#487EE3",
+          "#69A2FF",
+          "#8CC7FF",
+          "#C2EFFF"
+        ]
+      },
+      "suit-clubs": {
+        "role": "suit",
+        "displayName": "Clubs Green",
+        "canonical": "#23824A",
+        "oklch": "oklch(53.8% 0.123 153)",
+        "tonalRamp": [
+          "#001600",
+          "#003400",
+          "#00531E",
+          "#0C743D",
+          "#3C975E",
+          "#62BB7F",
+          "#87E1A3",
+          "#AEFFC8"
+        ]
+      },
+      "suit-spades": {
+        "role": "suit",
+        "displayName": "Spades Black",
+        "canonical": "#16191A",
+        "oklch": "oklch(21.1% 0.005 220)",
+        "tonalRamp": [
+          "#090C0D",
+          "#222627",
+          "#3F4344",
+          "#5E6263",
+          "#7F8384",
+          "#A2A6A7",
+          "#C6CACB",
+          "#EBEFF1"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Menu wordmark only."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Index page titles; lesson titles step down to clamp(28px, 4.4vw, 42px)."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Lesson section heads and list titles; header titles at 15px."
+      },
+      "lead": {
+        "displayName": "Lead",
+        "purpose": "Intro lines and the coach's main sentence."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Coaching explanations, action log; lesson prose at 15 to 16px."
+      },
+      "figure": {
+        "displayName": "Figure",
+        "purpose": "Every amount, pot, odds and stack; bold tabular."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Sentence-case group labels in mute."
+      }
+    },
+    "shadows": [
+      {
+        "name": "card",
+        "value": "0 1px 0 rgba(0,0,0,0.25), 0 6px 14px -6px rgba(0,0,0,0.55)",
+        "purpose": "Playing cards and the dealer button."
+      },
+      {
+        "name": "lift",
+        "value": "0 18px 40px -18px rgba(0,0,0,0.7)",
+        "purpose": "Rail, active seat, Coaching sheet, hand-result note, dialogs."
+      },
+      {
+        "name": "felt-well",
+        "value": "inset 0 2px 18px rgba(0,0,0,0.55)",
+        "purpose": "Felt sitting inside the rail."
+      },
+      {
+        "name": "chip",
+        "value": "0 1px 2px rgba(0,0,0,0.6)",
+        "purpose": "Each chip disc in a stack."
+      }
+    ],
+    "materials": [
+      {
+        "name": "felt-light-pool",
+        "value": "radial-gradient(ellipse 70% 60% at 50% 42%, #2A5C47 0%, #1C4434 55%, #12301F 100%)",
+        "purpose": "The one overhead pool of light on the felt (centre at 40 to 42 percent)."
+      },
+      {
+        "name": "card-back-weave",
+        "value": "repeating-linear-gradient(45deg, rgba(236,231,220,0.16) 0 1px, transparent 1px 7px), repeating-linear-gradient(-45deg, rgba(236,231,220,0.16) 0 1px, transparent 1px 7px)",
+        "purpose": "Card back pattern inside an ivory 35 percent hairline frame."
+      },
+      {
+        "name": "rail-highlight",
+        "value": "1px solid rgba(236,231,220,0.16) inset 3px from the rail edge",
+        "purpose": "The single fine highlight line on the leather rail."
+      },
+      {
+        "name": "hairline",
+        "value": "1px solid rgba(236,231,220,0.1)",
+        "purpose": "All chrome dividers."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out-expo",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Deal, slide and rise."
+      },
+      {
+        "name": "ease-in-out-glide",
+        "value": "cubic-bezier(0.65, 0, 0.35, 1)",
+        "purpose": "Chips gliding into the pot."
+      },
+      {
+        "name": "deal",
+        "value": "520ms ease-out-expo; flip edge-on at 72 percent; 45ms stagger per hole card, 90ms per board card",
+        "purpose": "Cards travel from the dealer button and flip face up."
+      },
+      {
+        "name": "slide",
+        "value": "520ms ease-out-expo",
+        "purpose": "Face-down cards travel the same path without flipping."
+      },
+      {
+        "name": "glide",
+        "value": "480ms ease-in-out-glide",
+        "purpose": "Bets sweep into the pot when a Street ends."
+      },
+      {
+        "name": "rise",
+        "value": "360ms ease-out-expo, 8px",
+        "purpose": "Notes, sheets, bet badges, feedback panels entering."
+      },
+      {
+        "name": "clock",
+        "value": "linear over var(--clock); bots 1.1s",
+        "purpose": "Action Clock ring draining on the active seat."
+      },
+      {
+        "name": "control",
+        "value": "150ms ease-out; press scale 0.98",
+        "purpose": "Button state changes."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "all animations and transitions collapse to 1ms",
+        "purpose": "prefers-reduced-motion: reduce."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "table-wide",
+        "value": "(min-width: 640px) and (min-aspect-ratio: 9/10)"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      }
+    ],
+    "focus": {
+      "value": "2px solid #9BCDB4, offset 2px, radius 6px",
+      "selection": "background #9BCDB4, text #0D1311"
+    }
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The main safe action (Check / Call) and next steps in lessons. One per decision group.",
+      "html": "<button class=\"ds-btn-primary\">Call <span class=\"ds-num\">$150</span></button>",
+      "css": ".ds-btn-primary{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border:none;border-radius:12px;background:#ECE7DC;color:#0D1311;font-family:'Manrope Variable', Manrope, system-ui, sans-serif;font-size:15px;font-weight:700;font-feature-settings:'tnum' 1;cursor:pointer;transition:background-color 150ms ease-out,transform 150ms ease-out}.ds-btn-primary:hover{background:#FFFFFF}.ds-btn-primary:active{transform:scale(0.98)}.ds-btn-primary:focus-visible{outline:2px solid #9BCDB4;outline-offset:2px}.ds-num{font-variant-numeric:tabular-nums}"
+    },
+    {
+      "name": "Raise Button",
+      "kind": "button",
+      "refersTo": "button-raise",
+      "description": "The aggressive action (Bet / Raise / All-in): sage outline that fills on hover.",
+      "html": "<button class=\"ds-btn-raise\">Raise <span class=\"ds-num\">$300</span></button>",
+      "css": ".ds-btn-raise{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border:1px solid rgba(155,205,180,0.6);border-radius:12px;background:transparent;color:#9BCDB4;font-family:'Manrope Variable', Manrope, system-ui, sans-serif;font-size:15px;font-weight:700;cursor:pointer;transition:background-color 150ms ease-out,color 150ms ease-out,transform 150ms ease-out}.ds-btn-raise:hover{background:#9BCDB4;color:#0D1311}.ds-btn-raise:active{transform:scale(0.98)}.ds-btn-raise:focus-visible{outline:2px solid #9BCDB4;outline-offset:2px}.ds-num{font-variant-numeric:tabular-nums}"
+    },
+    {
+      "name": "Quiet Button",
+      "kind": "button",
+      "refersTo": "button-quiet",
+      "description": "Fold, New hand, Pause, Previous: hairline outline on the room.",
+      "html": "<button class=\"ds-btn-quiet\">Fold</button>",
+      "css": ".ds-btn-quiet{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border:1px solid rgba(236,231,220,0.2);border-radius:12px;background:transparent;color:#ECE7DC;font-family:'Manrope Variable', Manrope, system-ui, sans-serif;font-size:15px;font-weight:700;cursor:pointer;transition:background-color 150ms ease-out,border-color 150ms ease-out,transform 150ms ease-out}.ds-btn-quiet:hover{border-color:rgba(236,231,220,0.45);background:rgba(236,231,220,0.05)}.ds-btn-quiet:active{transform:scale(0.98)}.ds-btn-quiet:focus-visible{outline:2px solid #9BCDB4;outline-offset:2px}"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Back to menu, Restart: mute text, no border.",
+      "html": "<button class=\"ds-btn-ghost\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m15 18-6-6 6-6\"/></svg>Menu</button>",
+      "css": ".ds-btn-ghost{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 12px;border:none;border-radius:12px;background:transparent;color:#A3ADA7;font-family:'Manrope Variable', Manrope, system-ui, sans-serif;font-size:15px;font-weight:700;cursor:pointer;transition:background-color 150ms ease-out,color 150ms ease-out}.ds-btn-ghost:hover{background:rgba(236,231,220,0.05);color:#ECE7DC}.ds-btn-ghost:focus-visible{outline:2px solid #9BCDB4;outline-offset:2px}"
+    },
+    {
+      "name": "Seat",
+      "kind": "custom",
+      "refersTo": "seat-pill",
+      "description": "A seat at the Table: position badge plus stack; the active seat turns ivory and its ring drains as the Action Clock.",
+      "html": "<div class=\"ds-seats\"><div class=\"ds-seat\"><span class=\"ds-badge\">CO</span><span class=\"ds-stack\">$5,000</span></div><div class=\"ds-seat ds-seat-active\"><span class=\"ds-badge\">BB<svg viewBox=\"0 0 36 36\" class=\"ds-clock\"><circle cx=\"18\" cy=\"18\" r=\"16\" fill=\"none\" stroke=\"rgba(13,19,17,0.15)\" stroke-width=\"2.5\"/><circle class=\"ds-clock-arc\" cx=\"18\" cy=\"18\" r=\"16\" fill=\"none\" stroke=\"#0D1311\" stroke-width=\"2.5\" stroke-linecap=\"round\" pathLength=\"100\" stroke-dasharray=\"100\"/></svg></span><span class=\"ds-stack\">$4,950</span></div><div class=\"ds-seat\"><span class=\"ds-badge ds-badge-you\">HJ</span><span class=\"ds-you\"><span class=\"ds-you-label\">You</span><span class=\"ds-stack\">$5,000</span></span></div></div>",
+      "css": ".ds-seats{display:flex;gap:16px;flex-wrap:wrap;padding:24px;background:#1C4434;font-family:'Manrope Variable', Manrope, system-ui, sans-serif}.ds-seat{display:inline-flex;align-items:center;gap:8px;padding:4px 12px 4px 4px;border-radius:9999px;background:rgba(13,19,17,0.9);box-shadow:0 0 0 1px rgba(236,231,220,0.1);color:#ECE7DC}.ds-seat-active{background:#ECE7DC;color:#0D1311;box-shadow:0 18px 40px -18px rgba(0,0,0,0.7)}.ds-badge{position:relative;display:grid;place-items:center;width:32px;height:32px;border-radius:9999px;background:#233029;color:#ECE7DC;font-size:11px;font-weight:800;letter-spacing:-0.03em}.ds-badge-you{background:#9BCDB4;color:#0D1311}.ds-clock{position:absolute;inset:-3px;width:38px;height:38px;transform:rotate(-90deg)}.ds-clock-arc{animation:ds-clock 4s linear infinite}@keyframes ds-clock{from{stroke-dashoffset:0}to{stroke-dashoffset:100}}.ds-stack{font-size:13px;font-weight:800;font-variant-numeric:tabular-nums}.ds-you{display:flex;flex-direction:column;line-height:1.2}.ds-you-label{font-size:12px;font-weight:600;color:#A3ADA7}@media (prefers-reduced-motion:reduce){.ds-clock-arc{animation-duration:1ms;animation-iteration-count:1}}"
+    },
+    {
+      "name": "Playing Card",
+      "kind": "card",
+      "refersTo": "playing-card-face",
+      "description": "Four-color deck face on card paper, and the felt-deep back with an ivory hairline frame and weave.",
+      "html": "<div class=\"ds-cards\"><div class=\"ds-card\" style=\"color:#C8352B\" role=\"img\" aria-label=\"K of hearts\"><span class=\"ds-rank\">K</span><svg class=\"ds-pip\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M12 21.2s-7.6-4.7-9.7-9.4C.8 8.2 3 4.4 6.6 4.4c2.1 0 3.9 1.1 5.4 3 1.5-1.9 3.3-3 5.4-3 3.6 0 5.8 3.8 4.3 7.4-2.1 4.7-9.7 9.4-9.7 9.4z\"/></svg><svg class=\"ds-big\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M12 21.2s-7.6-4.7-9.7-9.4C.8 8.2 3 4.4 6.6 4.4c2.1 0 3.9 1.1 5.4 3 1.5-1.9 3.3-3 5.4-3 3.6 0 5.8 3.8 4.3 7.4-2.1 4.7-9.7 9.4-9.7 9.4z\"/></svg></div><div class=\"ds-card\" style=\"color:#2F63C6\" role=\"img\" aria-label=\"8 of diamonds\"><span class=\"ds-rank\">8</span><svg class=\"ds-pip\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M12 2.4 20.2 12 12 21.6 3.8 12z\"/></svg><svg class=\"ds-big\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M12 2.4 20.2 12 12 21.6 3.8 12z\"/></svg></div><div class=\"ds-card ds-back\" role=\"img\" aria-label=\"Face-down card\"><div class=\"ds-weave\"></div></div></div>",
+      "css": ".ds-cards{display:flex;gap:8px;padding:24px;background:#1C4434;font-family:'Manrope Variable', Manrope, system-ui, sans-serif}.ds-card{position:relative;width:66px;aspect-ratio:5/7;border-radius:7%/5%;background:#FBF9F4;box-shadow:0 0 0 1px rgba(0,0,0,0.15),0 1px 0 rgba(0,0,0,0.25),0 6px 14px -6px rgba(0,0,0,0.55);overflow:hidden}.ds-rank{position:absolute;left:9%;top:5%;font-size:26px;font-weight:800;letter-spacing:-0.04em;line-height:1}.ds-pip{position:absolute;left:10%;top:38%;width:17px}.ds-big{position:absolute;right:9%;bottom:8%;width:30px}.ds-back{background:#12301F;box-shadow:0 0 0 1px rgba(0,0,0,0.4),0 1px 0 rgba(0,0,0,0.25),0 6px 14px -6px rgba(0,0,0,0.55)}.ds-weave{position:absolute;inset:7%;border:1px solid rgba(236,231,220,0.35);border-radius:6%/4%;background-image:repeating-linear-gradient(45deg,rgba(236,231,220,0.16) 0 1px,transparent 1px 7px),repeating-linear-gradient(-45deg,rgba(236,231,220,0.16) 0 1px,transparent 1px 7px)}"
+    },
+    {
+      "name": "Chip Stack",
+      "kind": "chip",
+      "refersTo": "felt-light",
+      "description": "A bet or pot: one to three dashed-edge discs and the amount in a room pill.",
+      "html": "<div class=\"ds-chipwrap\"><div class=\"ds-chips\"><span class=\"ds-disc\" style=\"top:0\"></span><span class=\"ds-disc\" style=\"top:-3px\"></span></div><span class=\"ds-amt\">$1,250</span></div>",
+      "css": ".ds-chipwrap{display:inline-flex;align-items:center;gap:6px;padding:20px;background:#1C4434;font-family:'Manrope Variable', Manrope, system-ui, sans-serif}.ds-chips{position:relative;width:18px;height:18px}.ds-disc{position:absolute;left:0;width:18px;height:18px;box-sizing:border-box;border-radius:9999px;border:2px dashed #ECE7DC;background:#2A5C47;box-shadow:0 1px 2px rgba(0,0,0,0.6)}.ds-disc::after{content:'';position:absolute;inset:3px;border-radius:9999px;background:rgba(236,231,220,0.9)}.ds-amt{padding:2px 8px;border-radius:9999px;background:rgba(13,19,17,0.8);color:#ECE7DC;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}"
+    },
+    {
+      "name": "Coaching Figures",
+      "kind": "card",
+      "refersTo": "coach-column",
+      "description": "The coach's sentence with the suggested move in sage, then hairline figure rows.",
+      "html": "<aside class=\"ds-coach\"><p class=\"ds-say\"><span class=\"ds-from\">From HJ: </span><strong>FOLD</strong> 16% too weak even for Hijack.</p><p class=\"ds-why\">Weak hand - fold and wait for a better spot.</p><dl class=\"ds-figs\"><div><dt>Hand strength</dt><dd>16%</dd></div><div><dt>Pot odds</dt><dd>40.0%</dd></div><div><dt>To call</dt><dd>$50</dd></div></dl><h2 class=\"ds-label\">Pot odds</h2><p class=\"ds-inset\">$50 to call &divide; $125 total pot = <strong>40.0%</strong></p></aside>",
+      "css": ".ds-coach{width:292px;padding:24px;background:#131B18;color:#ECE7DC;font-family:'Manrope Variable', Manrope, system-ui, sans-serif;font-feature-settings:'tnum' 1}.ds-say{margin:0;font-size:17px;line-height:1.375}.ds-say strong{font-weight:800;color:#9BCDB4}.ds-from{font-weight:600;color:#A3ADA7}.ds-why{margin:8px 0 0;font-size:14px;line-height:1.625;color:#A3ADA7}.ds-figs{margin:16px 0 0}.ds-figs div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:8px 0;border-top:1px solid rgba(236,231,220,0.1)}.ds-figs dt{font-size:13px;color:#A3ADA7}.ds-figs dd{margin:0;font-size:15px;font-weight:700}.ds-label{margin:24px 0 8px;font-size:12px;font-weight:600;color:#A3ADA7}.ds-inset{margin:0;padding:10px 12px;border-radius:8px;background:#1A2420;font-size:14px;line-height:1.625}.ds-inset strong{color:#9BCDB4}"
+    },
+    {
+      "name": "Menu Row",
+      "kind": "nav",
+      "refersTo": "button-ghost",
+      "description": "Hairline-divided navigation row with a faint arrow that slides and turns sage on hover.",
+      "html": "<nav class=\"ds-nav\" aria-label=\"Play\"><h2 class=\"ds-label\">Play</h2><button class=\"ds-row\"><span class=\"ds-text\"><span class=\"ds-t\">Practice Mode</span><span class=\"ds-d\">Play individual hands with fresh chips each time</span></span><svg class=\"ds-arrow\" width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14\"/><path d=\"m12 5 7 7-7 7\"/></svg></button></nav>",
+      "css": ".ds-nav{width:420px;padding:16px;background:#0D1311;font-family:'Manrope Variable', Manrope, system-ui, sans-serif}.ds-label{margin:0 0 4px;font-size:12px;font-weight:600;color:#A3ADA7}.ds-row{display:flex;align-items:center;gap:16px;width:100%;min-height:64px;padding:12px 0;border:none;border-bottom:1px solid rgba(236,231,220,0.1);background:none;text-align:left;cursor:pointer;font-family:inherit}.ds-text{flex:1}.ds-t{display:block;font-size:19px;font-weight:700;color:#ECE7DC}.ds-d{display:block;font-size:14px;color:#A3ADA7}.ds-arrow{flex-shrink:0;color:#6F7A74;transition:transform 200ms,color 200ms}.ds-row:hover .ds-arrow{transform:translateX(4px);color:#9BCDB4}.ds-row:focus-visible{outline:2px solid #9BCDB4;outline-offset:2px;border-radius:6px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Private Card Room at Night",
+    "overview": "**Creative North Star: \"The Private Card Room at Night\"**\n\nA small, well-made card room after dark: near-black green walls, one table lit by a soft pool of light overhead, a leather rail with a single fine highlight, and a calm coach sitting beside you. The arrangement is the familiar one every poker player knows (oval felt, seats around it, an action bar under it), executed with its own materials instead of borrowed casino trappings. Nothing on screen raises its voice except the seat whose turn it is.\n\nDepth belongs to real objects: playing cards, chip stacks, the rail, the dealer button. Everything that is interface rather than object (headers, the Coaching column, the action bar, lesson pages) is flat, divided by ivory hairlines at low opacity, and set in one typeface. Ivory is the one bright material in the room; sage is the coach's calm second voice. Density is moderate: the Table gets all the height it can, and Coaching is read in the margin, not over the felt.\n\nThe system refuses casino glamour (gold trim, neon, glitter, chip-shower celebrations) and the generic dark-navy app with gradient buttons. The interface is polished and restrained so that a beginner's attention goes to the Hand.",
+    "keyCharacteristics": [
+      "Near-black green room, felt lit from one overhead pool, dark leather rail with a fine ivory highlight line; no gold anywhere.",
+      "Ivory is reserved for the bright objects: card faces, the primary action, the dealer button, the active seat.",
+      "Sage speaks for Coaching and guidance; clay is the only warm warning tone.",
+      "Manrope throughout, heavy weights for numbers and names, tabular figures for every amount.",
+      "Objects cast shadows; chrome is flat with hairlines.",
+      "Motion follows physical paths: cards deal from the button and flip, chips glide into the pot, the active seat's ring drains."
+    ],
+    "rules": [
+      {
+        "name": "The One Bright Material Rule",
+        "body": "Ivory fills only the objects a player should look at: cards, the primary action, the dealer button and the active seat. Any other surface stays in the room family.",
+        "section": "colors"
+      },
+      {
+        "name": "The Coach's Voice Rule",
+        "body": "Sage marks guidance and your own place at the Table (Coaching, your seat, progress, focus). It is not a decorative accent and never fills large surfaces.",
+        "section": "colors"
+      },
+      {
+        "name": "The Suit-Plus-Symbol Rule",
+        "body": "A suit is never conveyed by color alone; the suit glyph always accompanies its color.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tabular Money Rule",
+        "body": "Every amount, percentage and count is set with tabular figures and a bold weight. Money is never set in a light weight.",
+        "section": "typography"
+      },
+      {
+        "name": "The Sentence-Case Label Rule",
+        "body": "Labels are small, semibold and sentence case; they name the group that follows. No uppercase tracking, no decorative lead-ins above headings.",
+        "section": "typography"
+      },
+      {
+        "name": "The Table-First Rule",
+        "body": "The Table takes all remaining height; chrome is kept to a single header row and the action bar so nothing crowds the felt.",
+        "section": "layout"
+      },
+      {
+        "name": "The Real Objects Rule",
+        "body": "Shadows belong to things you could pick up (cards, chips, button, rail) and to layers floating over the Table. Bars, columns, rows and buttons at rest are flat.",
+        "section": "elevation"
+      },
+      {
+        "name": "The One Pool of Light Rule",
+        "body": "The felt is lit by one radial pool (felt-light at the centre through felt to felt-deep at the rail, centred slightly above middle). Gradients are reserved for materials like this and the card-back weave, never for buttons or chrome.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** keep ivory for cards, the primary action, the dealer button and the active seat only.",
+      "**Do** set every amount in bold tabular figures, including inside buttons (Call $150, Raise $300).",
+      "**Do** let the active seat be the loudest thing on screen: ivory pill, lift shadow, draining clock ring.",
+      "**Do** give real objects shadows and keep chrome flat with ivory hairlines at 10 percent.",
+      "**Do** reuse the Table, seat, card and chip components for Multiplayer Tables; Multiplayer should look like the same room.",
+      "**Do** drive the Action Clock from its real duration (the `--clock` duration) on every seat that has one, including your own, so the ring shows the true time left.",
+      "**Do** show Coaching after the fact in a Hand Review using the same sage voice and figure rows, never live at a Multiplayer Table.",
+      "**Do** keep touch targets at 44px or more and decision buttons at 48px.",
+      "**Do** pair every suit color with its symbol."
+    ],
+    "donts": [
+      "**Don't** use gold, neon, glitter, chip showers or other casino glamour.",
+      "**Don't** use gradient buttons or gradients on chrome; gradients belong to the felt light pool and card-back weave.",
+      "**Don't** add uppercase tracked kickers or eyebrow lines above headings; labels are sentence case and name a group.",
+      "**Don't** spread sage across large surfaces or use it decoratively; it is the coach's voice.",
+      "**Don't** use clay for anything but warnings and wrong answers.",
+      "**Don't** borrow another poker brand's colors, card art or table look."
+    ]
+  }
+}
