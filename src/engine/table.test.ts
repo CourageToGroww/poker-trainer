@@ -6,8 +6,6 @@ import {
   act,
   claimHost,
   createTable,
-  removeByHost,
-  startTable,
   forceAction,
   legalActions,
   positionNames,
@@ -86,32 +84,10 @@ describe('seating', () => {
 });
 
 describe('hosting', () => {
-  it('makes the first seated player the Host of a Waiting Table', () => {
+  it('makes the first seated player the Host', () => {
     const s = seat(createTable(CONFIG), 'ann', 'bob');
     expect(s.host).toBe('ann');
-    expect(s.started).toBe(false);
-    expect(viewFor(s, 'bob')).toMatchObject({ host: 0, started: false });
-  });
-
-  it('lets only the Host start, once, with two players who can play', () => {
-    const one = seat(createTable(CONFIG), 'ann');
-    expect(startTable(one, 'ann')).toEqual({ ok: false, error: 'not-enough-players' });
-    const two = seat(one, 'bob');
-    expect(startTable(two, 'bob')).toEqual({ ok: false, error: 'not-host' });
-    const started = ok(startTable(two, 'ann'));
-    expect(started.started).toBe(true);
-    expect(startTable(started, 'ann')).toEqual({ ok: false, error: 'already-started' });
-  });
-
-  it('lets the Host remove another player only while Waiting', () => {
-    const s = seat(createTable(CONFIG), 'ann', 'bob', 'cat');
-    expect(removeByHost(s, 'bob', 2, NOW)).toEqual({ ok: false, error: 'not-host' });
-    expect(removeByHost(s, 'ann', 0, NOW)).toEqual({ ok: false, error: 'no-player' });
-    expect(removeByHost(s, 'ann', 5, NOW)).toEqual({ ok: false, error: 'no-player' });
-    const removed = ok(removeByHost(s, 'ann', 1, NOW));
-    expect(removed.seats[1]).toBeNull();
-    const started = ok(startTable(s, 'ann'));
-    expect(removeByHost(started, 'ann', 1, NOW)).toEqual({ ok: false, error: 'already-started' });
+    expect(viewFor(s, 'bob').host).toBe(0);
   });
 
   it('passes the Host role to the longest-seated player when the Host leaves', () => {

@@ -46,11 +46,6 @@ const MESSAGES: Record<string, string> = {
   'hand-in-progress': 'Wait for this hand to finish.',
   'bad-message': 'That did not go through. Reload the page if it keeps happening.',
   offline: 'Cannot reach the game server. Check your connection.',
-  removed: 'The host removed you from this table.',
-  'not-enough-players': 'You need at least one more player to start.',
-  'not-host': 'Only the host can do that.',
-  'already-started': 'The game has already started.',
-  'no-player': 'That seat is empty.',
 };
 
 export const errorText = (code: string): string =>

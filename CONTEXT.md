@@ -23,11 +23,11 @@ The list of open public Tables, plus the way to create or join one. Each listed 
 _Avoid_: Matchmaking, home
 
 **Host**:
-The player who created a Table. Only the Host can Start a Waiting Table. Hosting is a role at the Table, not who runs it: the server still deals every Hand.
+The player a Table is named after: its creator, or the longest-seated player once the creator leaves. Hosting carries no powers; Hands deal on their own and the server deals every Hand.
 _Avoid_: Owner, admin, dealer
 
 **Waiting**:
-A Table whose Host has not yet pressed Start. Players can sit and leave, but no Hands are dealt.
+A Table with fewer than two players who can be dealt in. It deals the next Hand as soon as a second player sits down, and stays open while anyone is seated.
 _Avoid_: Pending, lobby, pre-game
 
 **Street**:

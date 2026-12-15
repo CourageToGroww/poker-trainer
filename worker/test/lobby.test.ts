@@ -12,7 +12,7 @@ describe('creating and listing tables', () => {
     expect(res.status).toBe(201);
     const { id } = (await res.json()) as { id: string };
     expect(id).toMatch(/^[A-Za-z0-9_-]{22}$/);
-    expect(await listTables()).toContainEqual({ id, blinds: '5/10', seats: 4, players: 0, host: null, status: 'waiting' });
+    expect(await listTables()).toContainEqual({ id, blinds: '5/10', seats: 4, players: 0, host: null, status: 'waiting', seated: [] });
   });
 
   it('keeps a private table out of the list but finds it by id', async () => {
@@ -20,7 +20,7 @@ describe('creating and listing tables', () => {
     expect((await listTables()).map((t) => t.id)).not.toContain(id);
     const info = await api(`/api/tables/${id}`);
     expect(info.status).toBe(200);
-    expect(await info.json()).toEqual({ id, blinds: '1/2', seats: 6, players: 0, host: null, status: 'waiting' });
+    expect(await info.json()).toEqual({ id, blinds: '1/2', seats: 6, players: 0, host: null, status: 'waiting', seated: [] });
   });
 
   it.each([

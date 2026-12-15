@@ -68,10 +68,6 @@ export const ClientMessage = z.discriminatedUnion('type', [
   z.strictObject({ type: z.literal('sitIn') }),
   z.strictObject({ type: z.literal('rebuy') }),
   z.strictObject({ type: z.literal('leave') }),
-  /** Host only, while Waiting: deal the first Hand. */
-  z.strictObject({ type: z.literal('start') }),
-  /** Host only, while Waiting: remove the player in this seat. */
-  z.strictObject({ type: z.literal('remove'), seat: z.number().int().min(0).max(7) }),
   z.strictObject({
     type: z.literal('react'),
     reaction: z.enum(Object.keys(QUICK_REACTIONS) as [QuickReaction, ...QuickReaction[]]),
@@ -101,8 +97,6 @@ export type ServerErrorCode =
   | 'too-fast'
   | 'table-closed'
   | 'origin-not-allowed'
-  /** The Host removed this player; they cannot rejoin this Table. */
-  | 'removed'
   | import('../engine/table').TableError;
 
 export type ServerMessage =
@@ -112,7 +106,7 @@ export type ServerMessage =
   | { type: 'error'; code: ServerErrorCode }
   | {
       type: 'closed';
-      reason: 'table-closed' | 'left' | 'replaced' | 'timed-out' | 'flooding' | 'removed' | 'never-started';
+      reason: 'table-closed' | 'left' | 'replaced' | 'timed-out' | 'flooding';
     };
 
 export interface LobbyTable {
@@ -122,5 +116,14 @@ export interface LobbyTable {
   players: number;
   /** The Host's nickname, or null before anyone has sat down. */
   host: string | null;
+  /** Playing once two or more seated players can be dealt in; Waiting before that. */
   status: 'waiting' | 'playing';
+  /** Who is seated, in seat order. */
+  seated: LobbyPlayer[];
+}
+
+export interface LobbyPlayer {
+  seat: number;
+  nickname: string;
+  chips: number;
 }

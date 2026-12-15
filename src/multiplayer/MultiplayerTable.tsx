@@ -1,5 +1,5 @@
 import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
-import { Check, ChevronLeft, Link2, MessageCircle, Pause, Play, X } from 'lucide-react';
+import { Check, ChevronLeft, Link2, MessageCircle, Pause, Play } from 'lucide-react';
 import { HAND_CATEGORY_LABELS } from '../engine/handEvaluator';
 import { BLINDS, Nickname, QUICK_REACTIONS, type LobbyTable, type QuickReaction } from '../protocol/messages';
 import { ActionBar } from '../ui/ActionBar';
@@ -77,9 +77,7 @@ const JoinGate: React.FC<{ tableId: string; onExit: () => void; onJoin: (nicknam
             </h1>
             <p className="mt-3 text-[16px] leading-relaxed text-mute">
               {info
-                ? `Blinds ${money(BLINDS[info.blinds].smallBlind)}/${money(BLINDS[info.blinds].bigBlind)}, ${info.players} of ${info.seats} seats taken. ${
-                    info.status === 'waiting' ? 'The game starts when the host is ready. ' : ''
-                  }You start with ${money(BLINDS[info.blinds].bigBlind * 100)} in play money.`
+                ? `Blinds ${money(BLINDS[info.blinds].smallBlind)}/${money(BLINDS[info.blinds].bigBlind)}, ${info.players} of ${info.seats} seats taken. You start with ${money(BLINDS[info.blinds].bigBlind * 100)} in play money.`
                 : 'Checking the table...'}
             </p>
             <label htmlFor={id} className="label mb-2 mt-8 block">
@@ -169,15 +167,10 @@ const LiveTable: React.FC<{ tableId: string; nickname: string; onExit: () => voi
     const text =
       t.ended === 'replaced'
         ? 'You opened this table in another tab or window. Keep playing there.'
-        : t.ended === 'removed'
-          ? 'The host removed you from this table before the game started.'
-          : t.ended === 'never-started'
-            ? 'This table closed because the host did not start the game within 30 minutes.'
-            : t.ended === 'table-closed'
-              ? 'This table has closed.'
-              : 'You were disconnected from the table.';
-    const title = t.ended === 'removed' ? 'Removed from the table' : t.ended === 'never-started' ? 'Table closed' : 'You left the table';
-    return <Notice title={title} text={text} primary={{ label: 'Back to tables', onClick: onExit }} onExit={onExit} />;
+        : t.ended === 'table-closed'
+          ? 'This table has closed.'
+          : 'You were disconnected from the table.';
+    return <Notice title="You left the table" text={text} primary={{ label: 'Back to tables', onClick: onExit }} onExit={onExit} />;
   }
 
   const blinds = view ? `${money(view.config.smallBlind)}/${money(view.config.bigBlind)}` : '';
@@ -185,19 +178,11 @@ const LiveTable: React.FC<{ tableId: string; nickname: string; onExit: () => voi
   const inHand = !!me && me.dealtIn && !me.folded && live;
   const actor = live && hand!.toAct !== null ? view!.seats[hand!.toAct] : null;
   const secondsLeft = clock ? Math.max(0, Math.ceil((clock.totalMs - clock.elapsedMs) / 1000)) : null;
-  const waiting = !!view && !view.started;
   const canPlay = view ? view.seats.filter((s) => s && s.status === 'active' && s.chips > 0).length : 0;
-  const isHost = !!view?.you && view.host === view.you.seat;
-  const hostName = view && view.host !== null ? (view.seats[view.host]?.nickname ?? null) : null;
 
   const status = ((): string | undefined => {
     if (!view) return t.status === 'reconnecting' ? 'Reconnecting...' : 'Sitting down...';
     if (t.status === 'reconnecting') return 'Connection lost. Reconnecting...';
-    if (waiting) {
-      return isHost
-        ? 'You are the host. Invite friends, then start the game.'
-        : `Waiting for ${hostName ?? 'the host'} to start the game.`;
-    }
     if (me?.status === 'sitting-out') return 'You are sitting out. You keep your seat but are not dealt in.';
     if (me && me.chips === 0 && !inHand) return 'You are out of chips.';
     if (!hand) return canPlay >= 2 ? 'First hand starting...' : 'Waiting for another player to sit down.';
@@ -246,7 +231,7 @@ const LiveTable: React.FC<{ tableId: string; nickname: string; onExit: () => voi
           <span className="hidden sm:inline">Leave</span>
         </button>
         <div className="min-w-0 flex-1 leading-tight">
-          <div className="truncate text-[15px] font-extrabold">{hand ? `Hand ${hand.number}` : waiting ? 'Waiting room' : 'Table'}</div>
+          <div className="truncate text-[15px] font-extrabold">{hand ? `Hand ${hand.number}` : 'Table'}</div>
           <div className="truncate text-[12px] tabular-nums text-mute">
             Blinds {blinds}
             {view && <span className="hidden sm:inline"> · {view.seats.filter(Boolean).length} of {view.seats.length} seats</span>}
@@ -291,7 +276,7 @@ const LiveTable: React.FC<{ tableId: string; nickname: string; onExit: () => voi
           )}
         </div>
 
-        {me && !waiting && (
+        {me && (
           <button
             type="button"
             className="btn-ghost px-3"
@@ -331,15 +316,7 @@ const LiveTable: React.FC<{ tableId: string; nickname: string; onExit: () => voi
                 street={hand?.street ?? 'preflop'}
                 reveal={false}
                 showNames
-                centreNote={
-                  waiting
-                    ? 'Waiting room'
-                    : !hand
-                      ? canPlay >= 2
-                        ? 'First hand coming up'
-                        : 'Waiting for players'
-                      : undefined
-                }
+                centreNote={!hand ? (canPlay >= 2 ? 'First hand coming up' : 'Waiting for players') : undefined}
                 clock={clock ? { ...clock, key: `${hand!.number}-${hand!.toAct}-${hand!.deadline}` } : null}
                 bubbles={bubbles}
                 overlay={
@@ -362,19 +339,7 @@ const LiveTable: React.FC<{ tableId: string; nickname: string; onExit: () => voi
 
       <ReviewSheet review={review} log={log} status={status} />
 
-      {waiting && view ? (
-        <WaitingBar
-          isHost={isHost}
-          hostName={hostName}
-          seats={view.seats.map((s, i) => (s && i !== view.you?.seat ? { seat: i, nickname: s.nickname } : null))}
-          canStart={canPlay >= 2}
-          live={t.status === 'live'}
-          onStart={() => t.send({ type: 'start' })}
-          onRemove={(seat) => t.send({ type: 'remove', seat })}
-          onInvite={copyInvite}
-          copied={copied}
-        />
-      ) : me && me.chips === 0 && !inHand ? (
+      {me && me.chips === 0 && !inHand ? (
         <SeatBar text={`Out of chips. Rebuy for ${money(view!.config.buyIn)} in play money?`}>
           <button type="button" className="btn-primary" onClick={() => t.send({ type: 'rebuy' })}>
             Rebuy
@@ -414,88 +379,6 @@ const LiveTable: React.FC<{ tableId: string; nickname: string; onExit: () => voi
           }}
         />
       )}
-    </div>
-  );
-};
-
-/** Before the Host presses Start: the Host starts the game or removes players; everyone else waits. */
-const WaitingBar: React.FC<{
-  isHost: boolean;
-  hostName: string | null;
-  seats: ({ seat: number; nickname: string } | null)[];
-  canStart: boolean;
-  live: boolean;
-  onStart: () => void;
-  onRemove: (seat: number) => void;
-  onInvite: () => void;
-  copied: boolean;
-}> = ({ isHost, hostName, seats, canStart, live, onStart, onRemove, onInvite, copied }) => {
-  const [confirming, setConfirming] = useState<number | null>(null);
-  const others = seats.filter((s): s is { seat: number; nickname: string } => !!s);
-  return (
-    <div className="border-t border-ivory/10 bg-room-2/95 px-4 pb-[max(12px,env(safe-area-inset-bottom))] pt-3 sm:px-6">
-      <div className="mx-auto flex max-w-[1100px] flex-wrap items-center justify-between gap-x-6 gap-y-3">
-        <div className="min-w-0 flex-1 basis-[260px]">
-          <p className="text-[15px] font-bold">
-            {isHost
-              ? canStart
-                ? 'Everyone here? Start the game.'
-                : 'Invite a friend. You need one more player to start.'
-              : `Waiting for ${hostName ?? 'the host'} to start the game.`}
-          </p>
-          {isHost && others.length > 0 && (
-            <ul className="mt-2 flex flex-wrap gap-2" aria-label="Players at the table">
-              {others.map((o) =>
-                confirming === o.seat ? (
-                  <li key={o.seat} className="flex items-center gap-1 rounded-full bg-room-3 py-0.5 pl-4 pr-1 ring-1 ring-clay/60">
-                    <span className="text-[14px] font-bold">Remove {o.nickname}?</span>
-                    <button
-                      type="button"
-                      className="min-h-[44px] rounded-full px-3 text-[14px] font-bold text-clay hover:bg-ivory/10"
-                      onClick={() => {
-                        onRemove(o.seat);
-                        setConfirming(null);
-                      }}
-                    >
-                      Remove
-                    </button>
-                    <button
-                      type="button"
-                      className="min-h-[44px] rounded-full px-3 text-[14px] font-bold text-mute hover:bg-ivory/10 hover:text-ivory"
-                      onClick={() => setConfirming(null)}
-                    >
-                      Keep
-                    </button>
-                  </li>
-                ) : (
-                  <li key={o.seat} className="flex items-center rounded-full bg-room-3 py-0.5 pl-4 pr-1 ring-1 ring-ivory/10">
-                    <span className="max-w-[16ch] truncate text-[14px] font-bold">{o.nickname}</span>
-                    <button
-                      type="button"
-                      className="grid h-11 w-11 place-items-center rounded-full text-mute hover:bg-ivory/10 hover:text-ivory"
-                      aria-label={`Remove ${o.nickname} from the table`}
-                      onClick={() => setConfirming(o.seat)}
-                    >
-                      <X size={16} aria-hidden="true" />
-                    </button>
-                  </li>
-                ),
-              )}
-            </ul>
-          )}
-        </div>
-        <div className="flex gap-2">
-          <button type="button" className="btn-quiet" onClick={onInvite}>
-            {copied ? <Check size={18} aria-hidden="true" /> : <Link2 size={18} aria-hidden="true" />}
-            {copied ? 'Link copied' : 'Copy invite link'}
-          </button>
-          {isHost && (
-            <button type="button" className="btn-primary" onClick={onStart} disabled={!canStart || !live}>
-              Start game
-            </button>
-          )}
-        </div>
-      </div>
     </div>
   );
 };

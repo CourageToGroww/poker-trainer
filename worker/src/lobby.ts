@@ -1,5 +1,5 @@
 import { DurableObject } from 'cloudflare:workers';
-import type { BlindsPreset, LobbyTable } from '../../src/protocol/messages';
+import type { BlindsPreset, LobbyPlayer, LobbyTable } from '../../src/protocol/messages';
 import { randomId } from './http';
 
 /** The single Lobby instance is addressed by this name. */
@@ -25,7 +25,18 @@ interface TableRow extends Record<string, SqlStorageValue> {
   players: number;
   host: string | null;
   started: number;
+  seated: string | null;
 }
+
+const parseSeated = (text: string | null): LobbyPlayer[] => {
+  if (!text) return [];
+  try {
+    const data: unknown = JSON.parse(text);
+    return Array.isArray(data) ? (data as LobbyPlayer[]) : [];
+  } catch {
+    return [];
+  }
+};
 
 const toLobbyTable = (row: TableRow): LobbyTable => ({
   id: row.id,
@@ -34,13 +45,15 @@ const toLobbyTable = (row: TableRow): LobbyTable => ({
   players: row.players,
   host: row.host,
   status: row.started ? 'playing' : 'waiting',
+  seated: parseSeated(row.seated),
 });
 
 /** What a Table reports to the Lobby whenever it changes. */
 export interface TableReport {
   players: number;
   host: string | null;
-  started: boolean;
+  playing: boolean;
+  seated: LobbyPlayer[];
 }
 
 /** Knows every open Table: the public list, private Tables by id, and the create limits. */
@@ -66,6 +79,7 @@ export class Lobby extends DurableObject<Env> {
       if (!columns.includes('started')) {
         ctx.storage.sql.exec('ALTER TABLE tables ADD COLUMN started INTEGER NOT NULL DEFAULT 0');
       }
+      if (!columns.includes('seated')) ctx.storage.sql.exec('ALTER TABLE tables ADD COLUMN seated TEXT');
     });
   }
 
@@ -134,10 +148,11 @@ export class Lobby extends DurableObject<Env> {
 
   update(id: string, report: TableReport): void {
     this.ctx.storage.sql.exec(
-      'UPDATE tables SET players = ?, host = ?, started = ?, updated_at = ? WHERE id = ?',
+      'UPDATE tables SET players = ?, host = ?, started = ?, seated = ?, updated_at = ? WHERE id = ?',
       report.players,
       report.host,
-      report.started ? 1 : 0,
+      report.playing ? 1 : 0,
+      JSON.stringify(report.seated),
       Date.now(),
       id,
     );

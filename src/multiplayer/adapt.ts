@@ -52,16 +52,13 @@ export const seatsForView = (view: TableView, now: number): { players: SeatPlaye
     else if (isYou) cards = view.you!.holeCards;
     else if (seat.dealtIn && !seat.folded) cards = FACE_DOWN;
 
-    const note =
-      !view.started && view.host === i
-        ? 'Host'
-        : !seat.connected
-          ? 'Away'
-          : seat.status === 'sitting-out'
-            ? 'Sitting out'
-            : live && !seat.dealtIn
-              ? 'Next hand'
-              : undefined;
+    const note = !seat.connected
+      ? 'Away'
+      : seat.status === 'sitting-out'
+        ? 'Sitting out'
+        : live && !seat.dealtIn
+          ? 'Next hand'
+          : undefined;
 
     players.push({
       id: `seat-${i}`,
