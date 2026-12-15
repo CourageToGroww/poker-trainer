@@ -1,0 +1,2 @@
+# Copy to .dev.vars for `npm run dev:worker`. Lets the local Vite app reach the local Worker.
+ALLOWED_ORIGINS="http://localhost:5173"

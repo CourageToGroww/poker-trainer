@@ -27,3 +27,5 @@ npm-debug.log*
 # Other
 CLAUDE.md
 .serena/
+.wrangler/
+.dev.vars

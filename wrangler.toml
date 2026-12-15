@@ -1,0 +1,24 @@
+# Multiplayer server: one Durable Object per Table, one Lobby Durable Object.
+# The web app itself is served by GitHub Pages, not by this Worker.
+name = "poker-trainer-multiplayer"
+main = "worker/src/index.ts"
+compatibility_date = "2026-12-01"
+
+[vars]
+# Browser origins allowed to call the API and open Table connections (comma-separated).
+# For local development, override it in .dev.vars (see .dev.vars.example).
+ALLOWED_ORIGINS = "https://couragetogroww.github.io"
+# Pause between Hands, in milliseconds.
+HAND_PAUSE_MS = "4000"
+
+[[durable_objects.bindings]]
+name = "LOBBY"
+class_name = "Lobby"
+
+[[durable_objects.bindings]]
+name = "TABLE"
+class_name = "Table"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Lobby", "Table"]
