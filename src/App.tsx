@@ -9,6 +9,9 @@ import { CoachColumn, CoachSheet } from './ui/CoachPanel';
 import { Menu } from './ui/Menu';
 import { TutorialReader } from './ui/TutorialReader';
 import { InteractiveTutorial } from './ui/InteractiveTutorial';
+import { Lobby } from './multiplayer/Lobby';
+import { MultiplayerTable } from './multiplayer/MultiplayerTable';
+import { goTo, useRoute } from './multiplayer/route';
 import { evaluateHand } from './engine/handEvaluator';
 import { analyzeBoardTexture, calculateDrawEquity, evaluateBoardStrength, getOptimalAction, getPositionStrategy, GTO_RANGES, STREET_AGGRESSION } from './engine/coaching';
 
@@ -1068,6 +1071,7 @@ const PokerTable: React.FC = () => {
         play={[
           { title: 'Practice Mode', desc: 'Play individual hands with fresh chips each time', onClick: () => startNewGame(false) },
           { title: 'Full Game', desc: 'Play until one player has all the chips', onClick: () => startNewGame(true) },
+          { title: 'Play with Friends', desc: 'Sit at a table with other people, or invite friends with a link', onClick: () => goTo({ kind: 'lobby' }) },
         ]}
         learn={[
           { title: 'Tutorial', desc: "Learn Texas Hold'em from scratch", onClick: () => setTutorialMode(true) },
@@ -1192,6 +1196,13 @@ const PokerTable: React.FC = () => {
 };
 
 function App() {
+  const route = useRoute();
+  if (route.kind === 'lobby') {
+    return <Lobby onBack={() => goTo({ kind: 'home' })} onOpenTable={(id) => goTo({ kind: 'table', id })} />;
+  }
+  if (route.kind === 'table') {
+    return <MultiplayerTable key={route.id} tableId={route.id} onExit={() => goTo({ kind: 'lobby' })} />;
+  }
   return <PokerTable />;
 }
 

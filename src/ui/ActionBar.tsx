@@ -10,11 +10,13 @@ export const ActionBar: React.FC<{
   minRaise: number;
   maxRaise: number;
   canCheck: boolean;
+  /** False when the rules allow only call or fold. */
+  canRaise?: boolean;
   disabled: boolean;
   bigBlind: number;
   pot: number;
   waitingFor?: string;
-}> = ({ onFold, onCheck, onCall, onRaise, callAmount, minRaise, maxRaise, canCheck, disabled, bigBlind, pot, waitingFor }) => {
+}> = ({ onFold, onCheck, onCall, onRaise, callAmount, minRaise, maxRaise, canCheck, canRaise = true, disabled, bigBlind, pot, waitingFor }) => {
   const [raise, setRaise] = useState(minRaise);
   // On small screens the sizing controls open only after the first tap on Raise.
   const [sizing, setSizing] = useState(false);
@@ -113,7 +115,7 @@ export const ActionBar: React.FC<{
               }
               onRaise(raise);
             }}
-            disabled={disabled}
+            disabled={disabled || !canRaise}
           >
             {allIn ? 'All-in' : canCheck ? 'Bet' : 'Raise'}{' '}
             <span className={`tabular-nums ${sizing ? '' : 'hidden lg:inline'}`}>${raise.toLocaleString()}</span>

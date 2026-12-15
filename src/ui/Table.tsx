@@ -29,6 +29,11 @@ interface Pt {
   top: number;
 }
 
+/** A seat as the Table draws it. Multiplayer adds a name line and a status note. */
+export interface SeatPlayer extends Player {
+  note?: string;
+}
+
 /** Point on the table ellipse for a seat, in % of the table box. Seat 0 (you) sits at the bottom. */
 const seatPoint = (seat: number, rx: number, ry: number = rx, shiftDeg = 0): Pt => {
   const angle = ((90 + seat * (360 / SEATS) + shiftDeg) * Math.PI) / 180;
@@ -52,14 +57,24 @@ const geometry = (wide: boolean) => ({
 /** How long a bot's ring takes to drain; matches the bots' think time (600 to 1100 ms). */
 const BOT_CLOCK = '1.1s';
 
-const Seat: React.FC<{ player: Player; isUser: boolean; reveal: boolean; at: Pt; from: Pt | null; betBadge: boolean }> = ({
-  player,
-  isUser,
-  reveal,
-  at,
-  from,
-  betBadge,
-}) => {
+/** A real Action Clock: how long the turn lasts and how much has already gone. */
+export interface ClockRing {
+  totalMs: number;
+  elapsedMs: number;
+  /** Changes every turn so the ring restarts. */
+  key: string;
+}
+
+const Seat: React.FC<{
+  player: SeatPlayer;
+  isUser: boolean;
+  reveal: boolean;
+  at: Pt;
+  from: Pt | null;
+  betBadge: boolean;
+  showName: boolean;
+  clock: ClockRing | null;
+}> = ({ player, isUser, reveal, at, from, betBadge, showName, clock }) => {
   const out = player.isFolded && player.chips <= 0 && player.totalBetThisHand === 0;
   const showCards = player.cards.length > 0 && (!player.isFolded || isUser);
   const dealVars = (i: number) =>
@@ -121,25 +136,43 @@ const Seat: React.FC<{ player: Player; isUser: boolean; reveal: boolean; at: Pt;
                 strokeLinecap="round"
                 pathLength={100}
                 strokeDasharray="100"
-                className={isUser ? '' : 'animate-clock'}
-                style={{ '--clock': BOT_CLOCK } as React.CSSProperties}
+                key={clock?.key}
+                className={clock || !isUser ? 'animate-clock' : ''}
+                style={
+                  (clock
+                    ? { '--clock': `${clock.totalMs}ms`, animationDelay: `-${clock.elapsedMs}ms` }
+                    : { '--clock': BOT_CLOCK }) as unknown as React.CSSProperties
+                }
               />
             </svg>
           )}
         </span>
         <span className="flex flex-col leading-tight">
-          {isUser && <span className={`text-[11px] font-semibold sm:text-[12px] ${player.isActive ? 'text-room/60' : 'text-mute'}`}>You</span>}
+          {(isUser || showName) && (
+            <span
+              className={`max-w-[11ch] truncate text-[11px] font-semibold sm:text-[12px] ${player.isActive ? 'text-room/60' : 'text-mute'}`}
+            >
+              {isUser ? 'You' : player.name}
+            </span>
+          )}
           <span className="text-[12px] font-extrabold tabular-nums sm:text-[13px]">
             {player.chips > 0 ? `$${player.chips.toLocaleString()}` : player.isFolded ? 'Out' : 'All-in'}
           </span>
         </span>
-        {player.isActive && <span className="sr-only">{isUser ? 'Your turn' : `${player.positionName} is acting`}</span>}
+        {player.isActive && (
+          <span className="sr-only">{isUser ? 'Your turn' : `${showName ? player.name : player.positionName} is acting`}</span>
+        )}
         {betBadge && player.currentBet > 0 && (
           <span className="absolute -bottom-3 left-1/2 -translate-x-1/2 animate-rise whitespace-nowrap rounded-full bg-felt-light px-1.5 text-[11px] font-bold tabular-nums text-ivory ring-1 ring-ivory/25">
             ${player.currentBet.toLocaleString()}
           </span>
         )}
       </div>
+      {player.note && (
+        <span className={`mt-1 rounded-full bg-room/80 px-2 text-[11px] font-semibold text-mute ${betBadge && player.currentBet > 0 ? 'mt-3' : ''}`}>
+          {player.note}
+        </span>
+      )}
     </div>
   );
 };
@@ -150,14 +183,26 @@ interface Glide {
   from: Pt;
 }
 
+export interface SeatBubble {
+  slot: number;
+  text: string;
+  key: string;
+}
+
 export const TableView: React.FC<{
-  players: Player[];
+  players: SeatPlayer[];
   communityCards: Card[];
   pot: number;
   street: Street;
   reveal: boolean;
   overlay?: React.ReactNode;
-}> = ({ players, communityCards, pot, street, reveal, overlay }) => {
+  /** Multiplayer: names on every seat. */
+  showNames?: boolean;
+  /** Multiplayer: the Action Clock of the seat in this slot. */
+  clock?: (ClockRing & { slot: number }) | null;
+  /** Multiplayer: Quick Reactions shown above seats. */
+  bubbles?: SeatBubble[];
+}> = ({ players, communityCards, pot, street, reveal, overlay, showNames = false, clock = null, bubbles = [] }) => {
   const wide = useWide();
   const geo = geometry(wide);
   const dealer = players.find((p) => p.isDealer);
@@ -269,8 +314,32 @@ export const TableView: React.FC<{
       )}
 
       {players.map((p) => (
-        <Seat key={p.id} player={p} isUser={p.position === 0} reveal={reveal} at={geo.seat(p.position)} from={buttonAt} betBadge={!wide} />
+        <Seat
+          key={p.id}
+          player={p}
+          isUser={p.position === 0}
+          reveal={reveal}
+          at={geo.seat(p.position)}
+          from={buttonAt}
+          betBadge={!wide}
+          showName={showNames}
+          clock={clock && clock.slot === p.position ? clock : null}
+        />
       ))}
+
+      {bubbles.map((b) => {
+        const at = geo.seat(b.slot);
+        return (
+          <div
+            key={b.key}
+            className="pointer-events-none absolute z-30 -translate-x-1/2 animate-rise whitespace-nowrap rounded-full bg-ivory px-3 py-1 text-[12px] font-bold text-room shadow-lift"
+            style={{ left: `${at.left}%`, top: `calc(${at.top}% - ${b.slot === 0 ? 92 : 58}px)` }}
+            role="status"
+          >
+            {b.text}
+          </div>
+        );
+      })}
 
       {overlay}
     </div>
